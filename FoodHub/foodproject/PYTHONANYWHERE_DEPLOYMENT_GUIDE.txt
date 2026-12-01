@@ -1,0 +1,157 @@
+FOODHUB - PYTHONANYWHERE FREE DEPLOYMENT (SQLITE)
+================================================
+
+This package keeps the existing FoodHub app, templates, CSS, media, order
+management, wishlist, reviews, PDF invoice code and Google allauth setup.
+The local MySQL configuration is retained. On PythonAnywhere, enable SQLite
+with FOODHUB_USE_SQLITE=1 in the WSGI file.
+
+IMPORTANT PROJECT NOTES
+-----------------------
+- The included db.sqlite3 is empty (0 bytes). It contains no exported MySQL
+  users, menu items, orders or Google SocialApp credentials.
+- Migrations create the tables, but do not transfer existing MySQL records.
+- Food image files are included in media/food_images/.
+- You must create a new admin account on the hosted site.
+- Google OAuth needs the hosted callback URL added to Google Cloud and the
+  Google SocialApp configured again in the hosted Django Admin.
+- Free PythonAnywhere accounts currently have 512 MiB storage, 100 CPU
+  seconds, one web app with a one-month expiry and no MySQL for newly-created
+  accounts. Log in and renew/extend the web app when the dashboard prompts.
+
+A. CREATE YOUR PYTHONANYWHERE ACCOUNT
+-------------------------------------
+1. Sign up at https://www.pythonanywhere.com/ and log in.
+2. Open the Consoles tab and start a Bash console.
+3. In the Files tab, upload this ZIP to /home/YOUR_USERNAME/ (or use the
+   Bash console upload/unzip workflow).
+4. In Bash, run:
+
+   cd /home/YOUR_USERNAME
+   unzip FoodHub_PythonAnywhere_SQLite.zip
+
+   The project folder containing manage.py is:
+   /home/YOUR_USERNAME/FoodHub/foodproject
+
+B. CREATE A VIRTUAL ENVIRONMENT
+-------------------------------
+Use a Python version offered in the PythonAnywhere Web app wizard (Python
+3.10 or 3.11 is a safe choice for this Django 4.2 project). Use the same
+version in both the virtualenv and the Web app. Example for Python 3.10:
+
+   mkvirtualenv --python=/usr/bin/python3.10 foodhub-venv
+   workon foodhub-venv
+   cd /home/YOUR_USERNAME/FoodHub/foodproject
+   pip install -r requirements.txt
+
+If PythonAnywhere offers a different supported version, replace 3.10 in
+the command with that exact version.
+
+C. CREATE THE WEB APP
+---------------------
+1. Open the Web tab > Add a new web app.
+2. Choose your free YOUR_USERNAME.pythonanywhere.com domain.
+3. Choose Manual configuration (not the Django quickstart).
+4. Choose the same Python version used above.
+5. In the Virtualenv section, enter:
+   /home/YOUR_USERNAME/.virtualenvs/foodhub-venv
+
+D. CONFIGURE THE PYTHONANYWHERE WSGI FILE
+-----------------------------------------
+In the Web tab, click the WSGI configuration file link. Replace its contents
+with the following, changing YOUR_USERNAME in both paths:
+
+   import os
+   import sys
+
+   PROJECT_PATH = '/home/YOUR_USERNAME/FoodHub/foodproject'
+   if PROJECT_PATH not in sys.path:
+       sys.path.insert(0, PROJECT_PATH)
+
+   os.environ['DJANGO_SETTINGS_MODULE'] = 'foodproject.settings'
+   os.environ['FOODHUB_USE_SQLITE'] = '1'
+   os.environ['FOODHUB_DEBUG'] = '0'
+   os.environ['FOODHUB_ALLOWED_HOSTS'] = 'YOUR_USERNAME.pythonanywhere.com'
+   os.environ['FOODHUB_CSRF_TRUSTED_ORIGINS'] = 'https://YOUR_USERNAME.pythonanywhere.com'
+   os.environ['FOODHUB_SECRET_KEY'] = 'PASTE-A-LONG-RANDOM-SECRET-HERE'
+
+   from django.core.wsgi import get_wsgi_application
+   application = get_wsgi_application()
+
+Generate a unique secret key in the Bash console with:
+   python -c "import secrets; print(secrets.token_urlsafe(50))"
+Paste the generated value into FOODHUB_SECRET_KEY. Do not publish it.
+
+E. RUN DATABASE MIGRATIONS AND COLLECT STATIC FILES
+---------------------------------------------------
+In Bash:
+
+   workon foodhub-venv
+   cd /home/YOUR_USERNAME/FoodHub/foodproject
+   export FOODHUB_USE_SQLITE=1
+   export FOODHUB_DEBUG=0
+   python manage.py check
+   python manage.py migrate
+   python manage.py collectstatic --noinput
+   python manage.py createsuperuser
+
+F. CONFIGURE STATIC AND MEDIA FILES
+-----------------------------------
+In Web tab > Static files, add these mappings (replace YOUR_USERNAME):
+
+   URL:  /static/
+   Path: /home/YOUR_USERNAME/FoodHub/foodproject/staticfiles
+
+   URL:  /media/
+   Path: /home/YOUR_USERNAME/FoodHub/foodproject/media
+
+The media mapping is needed for the included food pictures and uploaded
+food images. Uploaded media is stored on the account's limited disk space.
+
+G. CONFIGURE GOOGLE LOGIN
+-------------------------
+1. In Google Cloud Console > APIs & Services > Credentials, open your OAuth
+   Web application client.
+2. Add this Authorized redirect URI (replace YOUR_USERNAME):
+   https://YOUR_USERNAME.pythonanywhere.com/accounts/google/login/callback/
+3. Save.
+4. Visit https://YOUR_USERNAME.pythonanywhere.com/admin/ and sign in using
+   the superuser created above.
+5. In Social applications, add one Google provider app with your Client ID
+   and Client Secret. Associate it with the current site/domain. Do not create
+   duplicate Google SocialApp entries.
+6. In Django Admin > Sites, update the default site domain to
+   YOUR_USERNAME.pythonanywhere.com.
+
+H. RELOAD AND TEST
+------------------
+1. Go to Web tab and click Reload.
+2. Open https://YOUR_USERNAME.pythonanywhere.com/
+3. Test menu, food details, cart, checkout, admin order status, wishlist,
+   reviews, invoice download, food images and Google login.
+4. If there is an error, open the error log link on the Web tab and share the
+   last traceback (hide passwords and OAuth secrets).
+
+EMAIL LIMITATION
+----------------
+The existing project uses Gmail SMTP. PythonAnywhere free accounts have
+restricted outbound internet access, so Gmail SMTP may not be reachable from
+the free plan. Test it after deployment. If it fails, use an email provider
+that is accessible on your plan or keep email notifications disabled until
+a suitable mail service is configured. Never put your Gmail app password in
+this ZIP or in public source control.
+
+DATA MIGRATION FROM YOUR LOCAL MYSQL
+------------------------------------
+The uploaded ZIP's db.sqlite3 is empty, so this deployment starts with an
+empty database. If your current local MySQL database contains existing
+customers, orders, foods or reviews, export those records and migrate them
+separately before launch. The included food image files are already copied.
+Do not overwrite a populated hosted db.sqlite3 with this empty file.
+
+FREE PLAN LIMITS (CHECK BEFORE LAUNCH)
+--------------------------------------
+PythonAnywhere's current free tier lists 100 CPU seconds, 512 MiB storage,
+one web app/worker and a one-month web-app expiry. Newly-created free
+accounts do not include MySQL. Check the official current terms:
+https://help.pythonanywhere.com/pages/FreeAccountsFeatures/

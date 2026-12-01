@@ -1,0 +1,1 @@
+Open foodproject/PYTHONANYWHERE_DEPLOYMENT_GUIDE.txt and follow sections A-H.

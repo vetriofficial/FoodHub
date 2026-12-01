@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-customer-admin">
+    <header class="fh-admin-hero">
+        <div><span class="fh-admin-eyebrow"><i class="fa-solid fa-user-shield"></i> ADMIN · CUSTOMER RELATIONSHIPS</span><h1>Customer <span>directory.</span></h1><p>Review customer accounts, order activity and account access from one place.</p></div>
+        <div class="fh-customer-hero-icon"><i class="fa-solid fa-users"></i></div>
+    </header>
+
+    <div class="fh-customer-kpis">
+        <article><span><i class="fa-solid fa-users"></i></span><small>Total customers</small><strong>{{ total_customers }}</strong></article>
+        <article><span><i class="fa-solid fa-user-check"></i></span><small>Active accounts</small><strong>{{ active_customers }}</strong></article>
+        <article><span><i class="fa-solid fa-user-slash"></i></span><small>Inactive accounts</small><strong>{{ inactive_customers }}</strong></article>
+    </div>
+
+    <div class="fh-customer-panel">
+        <div class="fh-customer-panel-head"><div><span class="fh-admin-eyebrow">ACCOUNT OVERVIEW</span><h2>Manage customers</h2><p>Search accounts and review their FoodHub activity.</p></div>
+            <form method="get" class="fh-customer-filter">
+                <label><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" value="{{ search }}" placeholder="Name, username or email"></label>
+                <select name="type" aria-label="Account filter">
+                    <option value="customers" {% if account_type == 'customers' %}selected{% endif %}>Customers</option>
+                    <option value="active" {% if account_type == 'active' %}selected{% endif %}>Active customers</option>
+                    <option value="inactive" {% if account_type == 'inactive' %}selected{% endif %}>Inactive customers</option>
+                    <option value="staff" {% if account_type == 'staff' %}selected{% endif %}>Staff accounts</option>
+                </select>
+                <button type="submit">Apply</button>
+            </form>
+        </div>
+
+        <div class="fh-customer-table-wrap">
+            <table class="fh-customer-table">
+                <thead><tr><th>Customer</th><th>Joined</th><th>Orders</th><th>Order value</th><th>Account</th><th>Admin action</th></tr></thead>
+                <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td><div class="fh-customer-identity"><span>{{ customer.username|first|upper }}</span><div><strong>{{ customer.get_full_name|default:customer.username }}</strong><small>@{{ customer.username }} · {{ customer.email|default:"No email" }}</small></div></div></td>
+                    <td>{{ customer.date_joined|date:"d M Y" }}</td>
+                    <td><strong>{{ customer.order_count|default:0 }}</strong></td>
+                    <td class="fh-customer-spend">₹{{ customer.customer_spend|default:"0.00"|floatformat:2 }}</td>
+                    <td>{% if customer.is_staff %}<span class="fh-account-badge account-staff">Staff</span>{% elif customer.is_active %}<span class="fh-account-badge account-active">Active</span>{% else %}<span class="fh-account-badge account-inactive">Inactive</span>{% endif %}</td>
+                    <td>
+                        {% if not customer.is_staff and not customer.is_superuser and customer.id != request.user.id %}
+                        <form method="post" action="{% url 'toggle_customer_status' customer.id %}" onsubmit="return confirm('Are you sure you want to change this customer account status?');">
+                            {% csrf_token %}
+                            <button class="fh-account-action {% if customer.is_active %}action-disable{% else %}action-enable{% endif %}" type="submit">
+                                {% if customer.is_active %}<i class="fa-solid fa-user-slash"></i> Deactivate{% else %}<i class="fa-solid fa-user-check"></i> Activate{% endif %}
+                            </button>
+                        </form>
+                        {% else %}<span class="fh-account-protected"><i class="fa-solid fa-lock"></i> Protected</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="fh-customer-empty"><i class="fa-solid fa-user-magnifying-glass"></i><strong>No accounts found</strong><span>Try a different search or account filter.</span></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="fh-customer-security-note"><i class="fa-solid fa-shield-halved"></i> Account access actions are restricted to staff. Superuser and staff accounts are protected from customer deactivation.</p>
+</section>
+{% endblock %}

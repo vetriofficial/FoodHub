@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-cart-page">
+    <div class="fh-page-heading">
+        <span class="fh-page-eyebrow">A FEW GOOD CHOICES</span>
+        <h1>Your <span>shopping cart.</span></h1>
+        <p>Review your favourites and get ready for something delicious.</p>
+    </div>
+    {% if cart_items %}
+    <div class="fh-cart-layout">
+        <div class="fh-cart-items-panel">
+            <div class="fh-cart-panel-heading"><div><h2>Your items</h2><span>{{ cart_items|length }} item types in your cart</span></div><a href="{% url 'menu' %}"><i class="fa-solid fa-plus"></i> Add more</a></div>
+            <div class="fh-cart-items">
+                {% for item in cart_items %}
+                <article class="fh-cart-item">
+                    <a href="{% url 'food_detail' item.food.id %}" class="fh-cart-thumb">
+                        {% if item.food.image %}<img src="{{ item.food.image.url }}" alt="{{ item.food.name }}">{% else %}<span>🍽️</span>{% endif %}
+                    </a>
+                    <div class="fh-cart-item-info">
+                        <span class="fh-cart-category">{{ item.food.category }}</span>
+                        <h3><a href="{% url 'food_detail' item.food.id %}">{{ item.food.name }}</a></h3>
+                        <p>₹{{ item.food.price }} <span>per item</span></p>
+                        <div class="fh-cart-mobile-controls">
+                            <div class="fh-qty-control"><a href="{% url 'decrease_quantity' item.id %}" aria-label="Decrease quantity">−</a><strong>{{ item.quantity }}</strong><a href="{% url 'increase_quantity' item.id %}" aria-label="Increase quantity">+</a></div>
+                            <a href="{% url 'remove_cart' item.id %}" class="fh-cart-remove"><i class="fa-regular fa-trash-can"></i> Remove</a>
+                        </div>
+                    </div>
+                    <div class="fh-cart-item-end">
+                        <strong>₹{{ item.total_price }}</strong>
+                        <div class="fh-qty-control"><a href="{% url 'decrease_quantity' item.id %}" aria-label="Decrease quantity">−</a><strong>{{ item.quantity }}</strong><a href="{% url 'increase_quantity' item.id %}" aria-label="Increase quantity">+</a></div>
+                        <a href="{% url 'remove_cart' item.id %}" class="fh-cart-remove"><i class="fa-regular fa-trash-can"></i> Remove</a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            <a href="{% url 'menu' %}" class="fh-continue-shopping"><i class="fa-solid fa-arrow-left"></i> Continue shopping</a>
+        </div>
+        <aside class="fh-order-summary">
+            <div class="fh-summary-top"><span>FOODHUB CHECKOUT</span><div class="fh-summary-icon"><i class="fa-solid fa-receipt"></i></div></div>
+            <h2>Order summary</h2>
+            <p class="fh-summary-caption">A delicious choice, almost yours.</p>
+            <div class="fh-summary-line"><span>Items subtotal</span><strong>₹{{ grand_total }}</strong></div>
+            <div class="fh-summary-line"><span>Delivery</span><strong class="fh-free-delivery">FREE</strong></div>
+            <div class="fh-summary-line"><span>Taxes</span><strong>Included</strong></div>
+            <div class="fh-summary-total"><span>Total</span><strong>₹{{ grand_total }}</strong></div>
+            <a href="{% url 'checkout' %}" class="fh-checkout-button">Proceed to checkout <i class="fa-solid fa-arrow-right"></i></a>
+            <div class="fh-secure-note"><i class="fa-solid fa-shield-halved"></i> Secure checkout experience</div>
+            <div class="fh-summary-perks"><span><i class="fa-solid fa-leaf"></i> Freshly prepared</span><span><i class="fa-solid fa-heart"></i> Made with care</span></div>
+        </aside>
+    </div>
+    {% else %}
+    <div class="fh-cart-empty">
+        <div class="fh-cart-empty-art"><i class="fa-solid fa-basket-shopping"></i><span>＋</span></div>
+        <span class="fh-page-eyebrow">YOUR NEXT MEAL STARTS HERE</span>
+        <h2>Your cart is taking a little break.</h2>
+        <p>Explore the menu and add something delicious to get started.</p>
+        <a href="{% url 'menu' %}" class="fh-checkout-button fh-empty-cta">Explore the menu <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

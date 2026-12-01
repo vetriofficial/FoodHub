@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-admin-orders">
+    <header class="fh-admin-hero">
+        <div>
+            <span class="fh-admin-eyebrow"><i class="fa-solid fa-shield-halved"></i> FOODHUB CONTROL CENTRE</span>
+            <h1>Order <span>operations.</span></h1>
+            <p>Monitor incoming orders, update fulfilment stages and export business records.</p>
+        </div>
+        <a class="fh-admin-export" href="{% url 'export_orders_csv' %}?q={{ search|urlencode }}&status={{ selected_status|urlencode }}">
+            <i class="fa-solid fa-file-csv"></i> Export report
+        </a>
+    </header>
+
+    <div class="fh-admin-order-stats">
+        <a href="{% url 'order_management' %}" class="fh-admin-stat stat-all"><span class="fh-admin-stat-icon"><i class="fa-solid fa-layer-group"></i></span><small>All orders</small><strong>{{ counts.all }}</strong><span>View complete queue</span></a>
+        <a href="?status=Pending" class="fh-admin-stat stat-pending"><span class="fh-admin-stat-icon"><i class="fa-regular fa-clock"></i></span><small>Pending</small><strong>{{ counts.pending }}</strong><span>Awaiting action</span></a>
+        <a href="?status=Preparing" class="fh-admin-stat stat-preparing"><span class="fh-admin-stat-icon"><i class="fa-solid fa-fire-burner"></i></span><small>Preparing</small><strong>{{ counts.preparing }}</strong><span>In the kitchen</span></a>
+        <a href="?status=Out%20for%20Delivery" class="fh-admin-stat stat-delivery"><span class="fh-admin-stat-icon"><i class="fa-solid fa-motorcycle"></i></span><small>On the way</small><strong>{{ counts.delivery }}</strong><span>Out for delivery</span></a>
+        <a href="?status=Delivered" class="fh-admin-stat stat-delivered"><span class="fh-admin-stat-icon"><i class="fa-solid fa-circle-check"></i></span><small>Delivered</small><strong>{{ counts.delivered }}</strong><span>Successfully completed</span></a>
+    </div>
+
+    <div class="fh-admin-toolbar">
+        <div><span class="fh-admin-eyebrow">ORDER QUEUE</span><h2>Manage customer orders</h2><p>Search by order number, customer name or email.</p></div>
+        <form method="get" class="fh-admin-filter-form">
+            <label class="fh-admin-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" value="{{ search }}" placeholder="Search orders or customers..."></label>
+            <select name="status" aria-label="Filter by order status">
+                <option value="">Every status</option>
+                {% for value,label in status_choices %}
+                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit"><i class="fa-solid fa-filter"></i> Filter</button>
+            <a href="{% url 'order_management' %}" class="fh-admin-clear">Reset</a>
+        </form>
+    </div>
+
+    <div class="fh-admin-order-list">
+        {% for order in orders %}
+        <article class="fh-admin-order-card" data-order-id="{{ order.id }}">
+            <div class="fh-admin-order-head">
+                <div class="fh-admin-order-identity">
+                    <span class="fh-admin-order-icon"><i class="fa-solid fa-receipt"></i></span>
+                    <div><small>ORDER REFERENCE</small><h3>#{{ order.id }} <span>· {{ order.order_date|date:"d M Y, h:i A" }}</span></h3></div>
+                </div>
+                <span class="fh-admin-status status-{{ order.status|slugify }}">{{ order.status }}</span>
+            </div>
+
+            <div class="fh-admin-order-summary">
+                <div><small>CUSTOMER</small><strong>{{ order.user.get_full_name|default:order.user.username }}</strong><span>{{ order.user.email|default:"No email provided" }}</span></div>
+                <div><small>ITEMS</small><strong>{{ order.orderitem_set.count }} line item{{ order.orderitem_set.count|pluralize }}</strong><span>{% for item in order.orderitem_set.all %}{{ item.food.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+                <div><small>ORDER VALUE</small><strong class="fh-admin-order-value">₹{{ order.total_amount }}</strong><span>INR · Order total</span></div>
+            </div>
+
+            <div class="fh-admin-order-actions">
+                <button type="button" class="fh-admin-expand" aria-expanded="false"><i class="fa-solid fa-chevron-down"></i> View order details</button>
+                <form method="post" action="{% url 'update_order_status' order.id %}" class="fh-admin-status-form">
+                    {% csrf_token %}
+                    <label for="status-{{ order.id }}">Update status</label>
+                    <select name="status" id="status-{{ order.id }}">
+                        {% for value,label in status_choices %}
+                        <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit"><i class="fa-solid fa-check"></i> Save status</button>
+                </form>
+            </div>
+
+            <div class="fh-admin-order-details" hidden>
+                <div class="fh-admin-detail-grid">
+                    <div><small>DELIVERY ADDRESS</small><p>{{ order.address|default:"No delivery address saved" }}</p></div>
+                    <div><small>CUSTOMER ACCOUNT</small><p>{{ order.user.username }} · {{ order.user.email|default:"No email" }}</p></div>
+                </div>
+                <h4>Itemised order</h4>
+                <div class="fh-admin-line-items">
+                    {% for item in order.orderitem_set.all %}
+                    <div><span>{{ item.food.name }} <small>× {{ item.quantity }}</small></span><strong>₹{{ item.price|floatformat:2 }} × {{ item.quantity }}</strong></div>
+                    {% endfor %}
+                </div>
+                <div class="fh-admin-order-grand-total"><span>Grand total</span><strong>₹{{ order.total_amount }}</strong></div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="fh-admin-empty"><i class="fa-solid fa-inbox"></i><h3>No matching orders</h3><p>Try another search or reset the filters to see the full order queue.</p><a href="{% url 'order_management' %}">Show all orders</a></div>
+        {% endfor %}
+    </div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".fh-admin-expand").forEach(button => {
+        button.addEventListener("click", () => {
+            const card = button.closest(".fh-admin-order-card");
+            const details = card.querySelector(".fh-admin-order-details");
+            const open = button.getAttribute("aria-expanded") === "true";
+            button.setAttribute("aria-expanded", String(!open));
+            details.hidden = open;
+            button.innerHTML = open
+                ? '<i class="fa-solid fa-chevron-down"></i> View order details'
+                : '<i class="fa-solid fa-chevron-up"></i> Hide order details';
+        });
+    });
+});
+</script>
+{% endblock %}

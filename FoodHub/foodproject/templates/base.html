@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodHub</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261118-account-cta-bold">
+</head>
+
+<body class="page-enter">
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+    <a href="{% url 'home' %}" class="logo">
+        <i class="fa-solid fa-utensils"></i>
+        FoodHub
+    </a>
+
+    <button class="fh-nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="fh-main-nav">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+    <ul class="nav-links" id="fh-main-nav">
+
+        <li><a class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+
+        <li><a class="{% if request.resolver_match.url_name == 'menu' or request.resolver_match.url_name == 'food_detail' %}active{% endif %}" href="{% url 'menu' %}">Menu</a></li>
+
+        {% if user.is_authenticated %}
+
+        <li>
+            <a class="{% if request.resolver_match.url_name == 'cart' %}active{% endif %}" href="{% url 'cart' %}">
+                <i class="fa-solid fa-cart-shopping"></i>
+                Cart
+            </a>
+        </li>
+
+        <li>
+            <a class="{% if request.resolver_match.url_name == 'order_history' %}active{% endif %}" href="{% url 'order_history' %}">
+                Orders
+            </a>
+        </li>
+
+        {% if user.is_staff %}
+
+        <li>
+            <a class="{% if request.resolver_match.url_name == 'food_list' or request.resolver_match.url_name == 'add_food' or request.resolver_match.url_name == 'edit_food' %}active{% endif %}" href="{% url 'food_list' %}">
+                Manage Food
+            </a>
+            
+        </li>
+
+        <li>
+            <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                Dashboard
+            </a>
+        </li>
+        
+        <li>
+            <a class="{% if request.resolver_match.url_name == 'order_management' %}active{% endif %}" href="{% url 'order_management' %}">
+                <i class="fa-solid fa-clipboard-list"></i>Manage Orders
+            </a>
+        </li>
+        <li>
+            <a class="{% if request.resolver_match.url_name == 'customer_management' %}active{% endif %}" href="{% url 'customer_management' %}">
+                <i class="fa-solid fa-users"></i>Customers
+            </a>
+        </li>
+
+        <li>
+            <a class="{% if request.resolver_match.url_name == 'wishlist' %}active{% endif %}" href="{% url 'wishlist' %}">
+                Wishlist
+            </a>
+        </li>
+
+
+        {% endif %}
+
+        <li>
+            <a href="{% url 'logout' %}">
+                Logout
+            </a>
+        </li>
+
+        {% else %}
+
+        <li>
+            <a class="{% if request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'login' %}">
+                Account
+            </a>
+        </li>
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+
+<!-- ================= MESSAGE ================= -->
+
+<div class="container">
+
+{% if messages %}
+
+    {% for message in messages %}
+
+        <div class="alert">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+
+{% block content %}
+
+{% endblock %}
+
+</div>
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    <h3>FoodHub</h3>
+
+    <p>Fresh Food • Fast Delivery • Best Quality</p>
+
+    <div class="social">
+
+        <i class="fab fa-facebook"></i>
+
+        <i class="fab fa-instagram"></i>
+
+        <i class="fab fa-x-twitter"></i>
+
+        <i class="fab fa-youtube"></i>
+
+    </div>
+
+    <p class="copy">
+        © 2026 FoodHub. All Rights Reserved.
+    </p>
+
+</footer>
+
+<button type="button" class="fh-back-top" id="fh-back-top" aria-label="Back to top">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    document.body.classList.add("page-ready");
+
+    // Smooth transition for internal page/tab navigation.
+    document.querySelectorAll('a[href]').forEach(link => {
+        const href = link.getAttribute("href");
+        if (!href || href.startsWith("#") || href.startsWith("mailto:") ||
+            href.startsWith("tel:") || link.target === "_blank" ||
+            link.hasAttribute("download")) return;
+
+        link.addEventListener("click", event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            const target = new URL(link.href, window.location.href);
+            if (target.origin !== window.location.origin ||
+                target.href === window.location.href) return;
+
+            event.preventDefault();
+            document.body.classList.add("page-leave");
+            window.setTimeout(() => {
+                window.location.href = target.href;
+            }, 180);
+        });
+    });
+
+
+    // Password visibility toggles on login and registration forms.
+    document.querySelectorAll(".fh-password-toggle").forEach(toggle => {
+        toggle.addEventListener("click", () => {
+            const field = document.getElementById(toggle.dataset.target);
+            if (!field) return;
+            const reveal = field.type === "password";
+            field.type = reveal ? "text" : "password";
+            toggle.innerHTML = reveal
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+            toggle.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+        });
+    });
+
+    // Back-to-top button appears after the user scrolls.
+    const backTop = document.getElementById("fh-back-top");
+    if (backTop) {
+        window.addEventListener("scroll", () => {
+            backTop.classList.toggle("fh-back-top-visible", window.scrollY > 420);
+        }, { passive: true });
+        backTop.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+
+    // Responsive mobile navigation.
+    const navToggle = document.querySelector(".fh-nav-toggle");
+    const mainNav = document.getElementById("fh-main-nav");
+    if (navToggle && mainNav) {
+        navToggle.addEventListener("click", () => {
+            const isOpen = mainNav.classList.toggle("fh-nav-open");
+            navToggle.setAttribute("aria-expanded", String(isOpen));
+            navToggle.innerHTML = isOpen
+                ? '<i class="fa-solid fa-xmark"></i>'
+                : '<i class="fa-solid fa-bars"></i>';
+        });
+        mainNav.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", () => {
+                mainNav.classList.remove("fh-nav-open");
+                navToggle.setAttribute("aria-expanded", "false");
+                navToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+            });
+        });
+    }
+
+    // Give add-to-cart actions immediate feedback while the page changes.
+    document.querySelectorAll(".fh-add-cart-link").forEach(link => {
+        link.addEventListener("click", () => {
+            if (link.tagName.toLowerCase() === "a") {
+                link.classList.add("fh-is-adding");
+                link.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Adding...';
+            }
+        });
+    });
+
+    // Small press feedback for buttons and action links.
+    document.querySelectorAll("button, .btn, .cart-btn, .wishlist-btn, .checkout-btn")
+        .forEach(control => {
+            control.addEventListener("pointerdown", () => {
+                control.classList.add("is-pressed");
+            });
+            ["pointerup", "pointerleave", "blur"].forEach(evt => {
+                control.addEventListener(evt, () => control.classList.remove("is-pressed"));
+            });
+        });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-orders-page">
+    <div class="fh-orders-hero">
+        <div>
+            <span class="fh-orders-kicker"><i class="fa-solid fa-receipt"></i> YOUR FOOD JOURNEY</span>
+            <h1>Every order, <span>one place.</span></h1>
+            <p>Keep track of your orders, check their progress and download your invoices whenever you need them.</p>
+        </div>
+        <div class="fh-orders-hero-art" aria-hidden="true">
+            <span>🛵</span><i class="fa-solid fa-location-dot"></i>
+        </div>
+    </div>
+
+    <div class="fh-orders-summary">
+        <div><span class="fh-orders-summary-icon"><i class="fa-solid fa-box"></i></span><span><strong>{{ orders|length }}</strong><small>Total orders</small></span></div>
+        <a href="{% url 'menu' %}" class="fh-orders-shop"><i class="fa-solid fa-plus"></i> Order again</a>
+    </div>
+
+    {% if orders %}
+    <div class="fh-orders-controls">
+        <label class="fh-orders-search"><i class="fa-solid fa-magnifying-glass"></i><input id="order-search" type="search" placeholder="Find order by number or item..."></label>
+        <div class="fh-order-filters" role="group" aria-label="Filter orders">
+            <button type="button" class="is-active" data-filter="all">All orders</button>
+            <button type="button" data-filter="active">In progress</button>
+            <button type="button" data-filter="delivered">Delivered</button>
+            <button type="button" data-filter="cancelled">Cancelled</button>
+        </div>
+    </div>
+
+    <div class="fh-order-list" id="fh-order-list">
+        {% for order in orders %}
+        <article class="fh-order-card" data-status="{{ order.status|lower }}" data-search="order {{ order.id }} {% for item in order.orderitem_set.all %}{{ item.food.name }} {% endfor %}">
+            <div class="fh-order-top">
+                <div>
+                    <span class="fh-order-number">ORDER #{{ order.id }}</span>
+                    <h2>{{ order.order_date|date:"d M Y" }} <span>·</span> {{ order.order_date|date:"g:i A" }}</h2>
+                </div>
+                <span class="fh-order-status status-{{ order.status|slugify }}">{{ order.status }}</span>
+            </div>
+
+            {% if order.status == "Cancelled" %}
+                <div class="fh-order-cancelled"><i class="fa-solid fa-circle-xmark"></i><div><strong>This order was cancelled</strong><small>If you need help with this order, please contact FoodHub support.</small></div></div>
+            {% else %}
+                <div class="fh-order-progress" aria-label="Order progress">
+                    <div class="fh-progress-line"><span class="{% if order.status == 'Preparing' or order.status == 'Out for Delivery' or order.status == 'Delivered' %}step-done{% endif %}"></span><span class="{% if order.status == 'Out for Delivery' or order.status == 'Delivered' %}step-done{% endif %}"></span><span class="{% if order.status == 'Delivered' %}step-done{% endif %}"></span></div>
+                    <div class="fh-progress-step {% if order.status == 'Pending' or order.status == 'Preparing' or order.status == 'Out for Delivery' or order.status == 'Delivered' %}step-current{% endif %}"><i class="fa-solid fa-clipboard-check"></i><small>Placed</small></div>
+                    <div class="fh-progress-step {% if order.status == 'Preparing' %}step-current{% elif order.status == 'Out for Delivery' or order.status == 'Delivered' %}step-current{% endif %}"><i class="fa-solid fa-fire-burner"></i><small>Preparing</small></div>
+                    <div class="fh-progress-step {% if order.status == 'Out for Delivery' or order.status == 'Delivered' %}step-current{% endif %}"><i class="fa-solid fa-motorcycle"></i><small>On the way</small></div>
+                    <div class="fh-progress-step {% if order.status == 'Delivered' %}step-current{% endif %}"><i class="fa-solid fa-house-circle-check"></i><small>Delivered</small></div>
+                </div>
+            {% endif %}
+
+            <div class="fh-order-bottom">
+                <div class="fh-order-item-preview">
+                    <div class="fh-order-item-icon"><i class="fa-solid fa-bowl-food"></i></div>
+                    <div><strong>{% for item in order.orderitem_set.all %}{{ item.food.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong><small>{{ order.orderitem_set.count }} item{{ order.orderitem_set.count|pluralize }} · Delivery to {{ order.address|truncatechars:48 }}</small></div>
+                </div>
+                <div class="fh-order-total"><small>ORDER TOTAL</small><strong>₹{{ order.total_amount }}</strong></div>
+            </div>
+
+            <div class="fh-order-actions">
+                <button type="button" class="fh-order-details-toggle" aria-expanded="false"><i class="fa-solid fa-chevron-down"></i> View order details</button>
+                <a href="{% url 'download_invoice' order.id %}" class="fh-order-invoice"><i class="fa-solid fa-file-pdf"></i> Download invoice</a>
+            </div>
+
+            <div class="fh-order-details" hidden>
+                <div class="fh-order-detail-grid">
+                    <div><span>Delivery address</span><strong>{{ order.address }}</strong></div>
+                    <div><span>Order placed</span><strong>{{ order.order_date|date:"d M Y, g:i A" }}</strong></div>
+                </div>
+                <h3>Items in this order</h3>
+                <div class="fh-order-lines">
+                    {% for item in order.orderitem_set.all %}
+                    <div class="fh-order-line"><span>{{ item.food.name }} <small>× {{ item.quantity }}</small></span><strong>₹{{ item.price|floatformat:2 }}</strong></div>
+                    {% endfor %}
+                </div>
+                <div class="fh-order-detail-total"><span>Total paid / payable</span><strong>₹{{ order.total_amount }}</strong></div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="fh-orders-no-results" id="fh-orders-no-results" hidden><i class="fa-solid fa-magnifying-glass"></i><h3>No matching orders</h3><p>Try a different search or filter.</p></div>
+    {% else %}
+    <div class="fh-orders-empty">
+        <div><i class="fa-solid fa-bag-shopping"></i></div>
+        <span>YOUR NEXT MEAL IS WAITING</span>
+        <h2>No orders yet</h2>
+        <p>Once you place an order, you can follow its progress and find your invoices here.</p>
+        <a href="{% url 'menu' %}">Explore the menu <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    {% endif %}
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const cards = Array.from(document.querySelectorAll(".fh-order-card"));
+    const search = document.getElementById("order-search");
+    const filters = Array.from(document.querySelectorAll(".fh-order-filters button"));
+    const noResults = document.getElementById("fh-orders-no-results");
+    let currentFilter = "all";
+
+    function filterOrders() {
+        const term = search ? search.value.trim().toLowerCase() : "";
+        let shown = 0;
+        cards.forEach(card => {
+            const status = card.dataset.status;
+            const active = ["pending", "preparing", "out for delivery"].includes(status);
+            const matchesFilter = currentFilter === "all" ||
+                (currentFilter === "active" && active) ||
+                (currentFilter === "delivered" && status === "delivered") ||
+                (currentFilter === "cancelled" && status === "cancelled");
+            const matchesSearch = card.dataset.search.toLowerCase().includes(term);
+            card.hidden = !(matchesFilter && matchesSearch);
+            if (!card.hidden) shown++;
+        });
+        if (noResults) noResults.hidden = shown !== 0;
+    }
+
+    filters.forEach(button => button.addEventListener("click", () => {
+        currentFilter = button.dataset.filter;
+        filters.forEach(item => item.classList.toggle("is-active", item === button));
+        filterOrders();
+    }));
+    if (search) search.addEventListener("input", filterOrders);
+
+    document.querySelectorAll(".fh-order-details-toggle").forEach(button => {
+        button.addEventListener("click", () => {
+            const details = button.closest(".fh-order-card").querySelector(".fh-order-details");
+            const opening = details.hidden;
+            details.hidden = !opening;
+            button.setAttribute("aria-expanded", String(opening));
+            button.innerHTML = opening
+                ? '<i class="fa-solid fa-chevron-up"></i> Hide order details'
+                : '<i class="fa-solid fa-chevron-down"></i> View order details';
+        });
+    });
+});
+</script>
+{% endblock %}

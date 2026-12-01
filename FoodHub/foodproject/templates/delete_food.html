@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-delete-page">
+    <div class="fh-delete-icon"><i class="fa-regular fa-trash-can"></i></div>
+    <span class="fh-page-eyebrow">MENU CONFIRMATION</span>
+    <h1>Remove this <span>dish?</span></h1>
+    <p>You're about to delete <strong>{{ food.name }}</strong> from your FoodHub menu. This action cannot be undone.</p>
+    <div class="fh-delete-preview">{% if food.image %}<img src="{{ food.image.url }}" alt="{{ food.name }}">{% else %}<span>🍽️</span>{% endif %}<div><strong>{{ food.name }}</strong><small>{{ food.category }} · ₹{{ food.price }}</small></div></div>
+    <form method="POST" class="fh-delete-actions">{% csrf_token %}<button type="submit" class="fh-confirm-delete"><i class="fa-regular fa-trash-can"></i> Yes, delete dish</button><a href="{% url 'food_list' %}" class="fh-cancel-delete">Keep this dish</a></form>
+</section>
+{% endblock %}

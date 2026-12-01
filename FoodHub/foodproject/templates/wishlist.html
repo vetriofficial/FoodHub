@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="fh-wishlist-page">
+    <div class="fh-wishlist-hero">
+        <div class="fh-wishlist-hero-copy">
+            <span class="fh-wishlist-kicker"><i class="fa-solid fa-heart"></i> YOUR PERSONAL COLLECTION</span>
+            <h1>Saved with <span>love.</span></h1>
+            <p>All the dishes you love, gathered in one delicious place. Ready when you are.</p>
+            <div class="fh-wishlist-summary">
+                <span class="fh-wishlist-count">{{ items|length }}</span>
+                <span><strong>Favourite dishes</strong><small>Your next craving is just one click away</small></span>
+            </div>
+        </div>
+        <div class="fh-wishlist-hero-art" aria-hidden="true">
+            <span class="fh-heart-orbit fh-heart-orbit-one"></span>
+            <span class="fh-heart-orbit fh-heart-orbit-two"></span>
+            <span class="fh-wishlist-big-heart">♥</span>
+            <span class="fh-heart-food fh-heart-food-one">🍕</span>
+            <span class="fh-heart-food fh-heart-food-two">🍔</span>
+            <span class="fh-heart-food fh-heart-food-three">🍰</span>
+        </div>
+    </div>
+
+    <div class="fh-wishlist-toolbar">
+        <div>
+            <span class="fh-wishlist-label">YOUR FAVOURITES</span>
+            <h2>Wishlist <span>({{ items|length }})</span></h2>
+        </div>
+        <a href="{% url 'menu' %}" class="fh-wishlist-browse"><i class="fa-solid fa-plus"></i> Discover more food</a>
+    </div>
+
+    {% if items %}
+    <div class="fh-wishlist-grid">
+        {% for item in items %}
+        <article class="fh-wishlist-card">
+            <a href="{% url 'food_detail' item.food.id %}" class="fh-wishlist-image">
+                {% if item.food.image %}
+                    <img src="{{ item.food.image.url }}" alt="{{ item.food.name }}" loading="lazy">
+                {% else %}
+                    <div class="fh-wishlist-image-placeholder">🍽️</div>
+                {% endif %}
+                <span class="fh-wishlist-category">{{ item.food.category }}</span>
+                <span class="fh-wishlist-heart"><i class="fa-solid fa-heart"></i></span>
+            </a>
+
+            <div class="fh-wishlist-card-content">
+                <div class="fh-wishlist-name-row">
+                    <h3><a href="{% url 'food_detail' item.food.id %}">{{ item.food.name }}</a></h3>
+                    <strong class="fh-wishlist-price">₹{{ item.food.price }}</strong>
+                </div>
+                <p class="fh-wishlist-description">{{ item.food.description|truncatechars:85 }}</p>
+
+                <div class="fh-wishlist-status">
+                    {% if item.food.available %}
+                        <span class="fh-wishlist-available"><i class="fa-solid fa-circle-check"></i> Available now</span>
+                    {% else %}
+                        <span class="fh-wishlist-unavailable"><i class="fa-solid fa-circle-xmark"></i> Currently unavailable</span>
+                    {% endif %}
+                    <a href="{% url 'food_detail' item.food.id %}">View details <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="fh-wishlist-actions">
+                    {% if item.food.available %}
+                    <a href="{% url 'add_to_cart' item.food.id %}" class="fh-wishlist-add">
+                        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                    </a>
+                    {% else %}
+                    <button class="fh-wishlist-add" disabled>Unavailable</button>
+                    {% endif %}
+                    <a href="{% url 'remove_wishlist' item.id %}" class="fh-wishlist-remove" aria-label="Remove {{ item.food.name }} from wishlist" title="Remove from wishlist">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="fh-wishlist-empty">
+        <div class="fh-empty-heart">♡</div>
+        <span class="fh-wishlist-kicker">NOTHING SAVED JUST YET</span>
+        <h2>Your wishlist is waiting for favourites.</h2>
+        <p>Explore the menu and tap the heart on any dish you want to save here.</p>
+        <a href="{% url 'menu' %}" class="fh-wishlist-empty-btn">Explore the menu <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    {% endif %}
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const cards = document.querySelectorAll(".fh-wishlist-card");
+    if (!("IntersectionObserver" in window)) {
+        cards.forEach(card => card.classList.add("fh-wishlist-in"));
+        return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("fh-wishlist-in");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    cards.forEach(card => observer.observe(card));
+});
+</script>
+{% endblock %}

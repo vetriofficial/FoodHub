@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="food-detail-page">
+    <div class="food-detail-card">
+        <div class="food-detail-top">
+            <div class="food-detail-image-wrap">
+                {% if food.image %}
+                    <img class="food-detail-image" src="{{ food.image.url }}" alt="{{ food.name }}">
+                {% else %}
+                    <div class="food-image-placeholder">🍽️</div>
+                {% endif %}
+            </div>
+
+            <div class="food-detail-info">
+                <span class="food-category-pill"><i class="fa-solid fa-utensils"></i> {{ food.category }}</span>
+                <h1>{{ food.name }}</h1>
+                <p class="food-detail-description">{{ food.description }}</p>
+                <div class="food-detail-price">₹ {{ food.price }}</div>
+
+                <div class="food-availability {% if food.available %}is-available{% else %}is-unavailable{% endif %}">
+                    <i class="fa-solid {% if food.available %}fa-circle-check{% else %}fa-circle-xmark{% endif %}"></i>
+                    {% if food.available %}Available to order{% else %}Currently out of stock{% endif %}
+                </div>
+
+                <div class="preparation-panel">
+                    <div class="preparation-heading">
+                        <span class="preparation-heading-icon"><i class="fa-solid fa-hat-chef"></i></span>
+                        <div>
+                            <h2>Food Preparation Details</h2>
+                            <p>What to expect with your order</p>
+                        </div>
+                    </div>
+
+                    <div class="preparation-grid">
+                        <div class="preparation-item">
+                            <span class="preparation-icon"><i class="fa-regular fa-clock"></i></span>
+                            <div><span class="preparation-label">Estimated time</span><strong>
+                                {% if 'mutton' in food.name|lower and 'biryani' in food.name|lower or 'mutton' in food.name|lower and 'biriyani' in food.name|lower %}35–45 mins
+                                {% elif 'beef' in food.name|lower and 'biryani' in food.name|lower or 'beef' in food.name|lower and 'biriyani' in food.name|lower %}35–45 mins
+                                {% elif 'biryani' in food.name|lower or 'biriyani' in food.name|lower or 'biryani' in food.category|lower or 'biriyani' in food.category|lower %}30–40 mins
+                                {% elif 'fried rice' in food.name|lower or 'rice' in food.name|lower %}15–20 mins
+                                {% elif 'noodle' in food.name|lower or 'noodle' in food.category|lower %}15–20 mins
+                                {% elif 'pasta' in food.name|lower or 'pasta' in food.category|lower %}20–30 mins
+                                {% elif 'pizza' in food.name|lower or 'pizza' in food.category|lower %}15–25 mins
+                                {% elif 'burger' in food.name|lower or 'burger' in food.category|lower %}10–20 mins
+                                {% elif 'juice' in food.name|lower or 'drink' in food.category|lower or 'beverage' in food.category|lower %}5–10 mins
+                                {% elif 'ice cream' in food.name|lower or 'dessert' in food.category|lower %}5–10 mins
+                                {% else %}15–30 mins{% endif %}
+                            </strong></div>
+                        </div>
+                        <div class="preparation-item">
+                            <span class="preparation-icon"><i class="fa-solid fa-fire-burner"></i></span>
+                            <div><span class="preparation-label">Preparation style</span><strong>
+                                {% if 'mutton' in food.name|lower and 'biryani' in food.name|lower or 'mutton' in food.name|lower and 'biriyani' in food.name|lower %}Mutton slow-cooked with spiced rice
+                                {% elif 'beef' in food.name|lower and 'biryani' in food.name|lower or 'beef' in food.name|lower and 'biriyani' in food.name|lower %}Spiced beef cooked with aromatic rice
+                                {% elif 'biryani' in food.name|lower or 'biriyani' in food.name|lower or 'biryani' in food.category|lower or 'biriyani' in food.category|lower %}Layered rice and dum cooking
+                                {% elif 'fried rice' in food.name|lower %}Rice stir-fried with seasoning and vegetables
+                                {% elif 'rice' in food.name|lower %}Cooked rice tossed with selected seasonings
+                                {% elif 'noodle' in food.name|lower or 'noodle' in food.category|lower %}Noodles stir-fried with spices and sauce
+                                {% elif 'pasta' in food.name|lower or 'pasta' in food.category|lower %}Pasta tossed in sauce; chicken added when included in the dish
+                                {% elif 'pizza' in food.name|lower or 'pizza' in food.category|lower %}Topped and oven-baked
+                                {% elif 'burger' in food.name|lower or 'burger' in food.category|lower %}Patty cooked and assembled with toppings
+                                {% elif 'juice' in food.name|lower or 'drink' in food.category|lower or 'beverage' in food.category|lower %}Mixed fresh and served chilled
+                                {% elif 'ice cream' in food.name|lower or 'dessert' in food.category|lower %}Prepared or portioned and served as appropriate
+                                {% else %}Freshly prepared to order{% endif %}
+                            </strong></div>
+                        </div>
+                        <div class="preparation-item">
+                            <span class="preparation-icon"><i class="fa-solid fa-leaf"></i></span>
+                            <div><span class="preparation-label">Main ingredients</span><strong>
+                                {% if 'mutton' in food.name|lower and 'biryani' in food.name|lower or 'mutton' in food.name|lower and 'biriyani' in food.name|lower %}Mutton, basmati rice, onion, yogurt, herbs and spices
+                                {% elif 'beef' in food.name|lower and 'biryani' in food.name|lower or 'beef' in food.name|lower and 'biriyani' in food.name|lower %}Beef, rice, yogurt, onion and aromatic spices
+                                {% elif 'chicken' in food.name|lower and 'biryani' in food.name|lower or 'chicken' in food.name|lower and 'biriyani' in food.name|lower %}Chicken, basmati rice, onion, yogurt, mint and spices
+                                {% elif 'biryani' in food.name|lower or 'biriyani' in food.name|lower or 'biryani' in food.category|lower or 'biriyani' in food.category|lower %}Rice, herbs, onion and biryani spices; protein varies by dish
+                                {% elif 'fried rice' in food.name|lower %}Rice, vegetables, spring onion, sauces and seasoning
+                                {% elif 'noodle' in food.name|lower %}Noodles, vegetables, chilli, garlic and sauces
+                                {% elif 'pasta' in food.name|lower and 'chicken' in food.name|lower %}Pasta, chicken, garlic, herbs and sauce
+                                {% elif 'pasta' in food.name|lower or 'pasta' in food.category|lower %}Pasta, sauce, herbs and seasoning
+                                {% elif 'pizza' in food.name|lower or 'pizza' in food.category|lower %}Pizza base, sauce, cheese and selected toppings
+                                {% elif 'burger' in food.name|lower or 'burger' in food.category|lower %}Burger bun, patty, lettuce, sauce and toppings
+                                {% elif 'juice' in food.name|lower %}Fruit and/or juice base; ingredients vary by flavour
+                                {% elif 'ice cream' in food.name|lower or 'dessert' in food.category|lower %}Ingredients vary by dessert type
+                                {% else %}{{ food.description|truncatechars:100 }}{% endif %}
+                            </strong></div>
+                        </div>
+                        <div class="preparation-item">
+                            <span class="preparation-icon"><i class="fa-solid fa-bowl-food"></i></span>
+                            <div><span class="preparation-label">Serving</span><strong>
+                                {% if 'biryani' in food.name|lower or 'biriyani' in food.name|lower or 'rice' in food.name|lower or 'noodle' in food.name|lower or 'pasta' in food.name|lower %}Served hot as a main dish
+                                {% elif 'juice' in food.name|lower or 'drink' in food.category|lower or 'beverage' in food.category|lower %}Served chilled
+                                {% elif 'ice cream' in food.name|lower or 'dessert' in food.category|lower %}Served as a dessert
+                                {% else %}Served ready to enjoy{% endif %}
+                            </strong></div>
+                        </div>
+                    </div>
+                    <p class="preparation-note"><i class="fa-solid fa-circle-info"></i> Preparation times are estimates and may vary with order volume.</p>
+                </div>
+
+                <div class="food-detail-actions">
+                    {% if food.available %}
+                        <a class="food-detail-cart-btn" href="{% url 'add_to_cart' food.id %}"><i class="fa-solid fa-cart-plus"></i> Add to Cart</a>
+                    {% else %}
+                        <button class="food-detail-cart-btn" disabled>Out of Stock</button>
+                    {% endif %}
+                    <a class="food-back-link" href="{% url 'menu' %}"><i class="fa-solid fa-arrow-left"></i> Back to Menu</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="food-reviews-section">
+        <div class="review-summary">
+            <div>
+                <span class="review-eyebrow">CUSTOMER FEEDBACK</span>
+                <h2><i class="fa-solid fa-star"></i> Average Rating</h2>
+            </div>
+            <div class="review-score">
+                {% if average %}{{ average|floatformat:1 }}<span>/5</span>{% else %}<span class="no-rating">Not rated yet</span>{% endif %}
+            </div>
+        </div>
+
+        <h3 class="reviews-title">Customer Reviews</h3>
+        {% for review in reviews %}
+            <div class="review-box">
+                <div class="review-user-row"><b>{{ review.user.username }}</b><span class="review-stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span></div>
+                <p>{{ review.comment }}</p>
+                <small>{{ review.created_at }}</small>
+            </div>
+        {% empty %}
+            <p class="empty-reviews">No reviews yet. Be the first to share your feedback.</p>
+        {% endfor %}
+
+        <div class="write-review-card">
+            <h3>Write a Review</h3>
+            <form method="POST" class="food-review-form" id="food-review-form">
+                {% csrf_token %}
+                <label>Your rating</label>
+                <div class="fh-star-picker" role="radiogroup" aria-label="Choose a rating from one to five">
+                    {% for value in "12345" %}
+                    <button type="button" class="fh-rating-star {% if user_review and user_review.rating >= forloop.counter %}is-selected{% endif %}" data-value="{{ forloop.counter }}" role="radio" aria-checked="{% if user_review and user_review.rating == forloop.counter %}true{% else %}false{% endif %}" aria-label="{{ forloop.counter }} out of 5 stars">
+                        <i class="fa-solid fa-star"></i>
+                    </button>
+                    {% endfor %}
+                    <span class="fh-rating-caption" id="fh-rating-caption">{% if user_review %}{% if user_review.rating == 5 %}Excellent{% elif user_review.rating == 4 %}Very good{% elif user_review.rating == 3 %}Good{% elif user_review.rating == 2 %}Fair{% else %}Needs improvement{% endif %}{% else %}Tap a star to rate{% endif %}</span>
+                </div>
+                <input type="hidden" name="rating" id="review-rating" value="{% if user_review %}{{ user_review.rating }}{% endif %}" required>
+                <label for="review-comment">Your review</label>
+                <textarea id="review-comment" name="comment" rows="4" placeholder="What did you like about {{ food.name }}? Share a few words..." required>{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                <button type="submit" class="fh-review-submit"><i class="fa-solid fa-paper-plane"></i> {% if user_review %}Update my review{% else %}Submit review{% endif %}</button>
+                <small class="fh-review-hint">Your rating helps other customers choose their next favourite.</small>
+            </form>
+        </div>
+    </section>
+</section>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const picker = document.querySelector(".fh-star-picker");
+    if (!picker) return;
+    const hidden = document.getElementById("review-rating");
+    const caption = document.getElementById("fh-rating-caption");
+    const form = document.getElementById("food-review-form");
+    const labels = ["", "Needs improvement", "Fair", "Good", "Very good", "Excellent"];
+    const stars = Array.from(picker.querySelectorAll(".fh-rating-star"));
+
+    function choose(value) {
+        hidden.value = value;
+        caption.textContent = labels[value];
+        stars.forEach((star, index) => {
+            const selected = index < value;
+            star.classList.toggle("is-selected", selected);
+            star.setAttribute("aria-checked", String(index + 1 === value));
+        });
+    }
+
+    stars.forEach(star => {
+        star.addEventListener("click", () => choose(Number(star.dataset.value)));
+        star.addEventListener("mouseenter", () => {
+            const value = Number(star.dataset.value);
+            stars.forEach((item, index) => item.classList.toggle("is-hovered", index < value));
+        });
+    });
+    picker.addEventListener("mouseleave", () => stars.forEach(star => star.classList.remove("is-hovered")));
+    form.addEventListener("submit", event => {
+        if (!hidden.value) {
+            event.preventDefault();
+            caption.textContent = "Please select a star rating";
+            picker.classList.add("fh-rating-error");
+        }
+    });
+});
+</script>
+{% endblock %}

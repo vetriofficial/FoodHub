@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-checkout-page">
+    <div class="fh-page-heading"><span class="fh-page-eyebrow">ONE LAST STEP</span><h1>Complete your <span>order.</span></h1><p>Tell us where to deliver your FoodHub favourites.</p></div>
+    <div class="fh-checkout-layout">
+        <form method="POST" class="fh-checkout-form">{% csrf_token %}
+            <div class="fh-checkout-section-title"><span>01</span><div><h2>Delivery details</h2><p>Where should we bring your order?</p></div></div>
+            <label for="fh-address">Delivery address</label><textarea id="fh-address" name="address" rows="4" placeholder="House number, street, area, city and pincode..." required></textarea>
+            <div class="fh-checkout-section-title fh-payment-title"><span>02</span><div><h2>Payment method</h2><p>Choose how you'd like to pay.</p></div></div>
+            <div class="fh-payment-options">
+                <label class="fh-payment-option is-selected"><input type="radio" name="payment" value="COD" checked><span class="fh-payment-icon"><i class="fa-solid fa-money-bill-wave"></i></span><span><strong>Cash on Delivery</strong><small>Pay when your order arrives</small></span><i class="fa-solid fa-circle-check fh-payment-check"></i></label>
+                <label class="fh-payment-option"><input type="radio" name="payment" value="UPI"><span class="fh-payment-icon"><i class="fa-solid fa-mobile-screen-button"></i></span><span><strong>UPI</strong><small>Pay using your UPI app</small></span><i class="fa-regular fa-circle fh-payment-check"></i></label>
+            </div>
+            <button type="submit" class="fh-checkout-button fh-place-order">Place my order <i class="fa-solid fa-arrow-right"></i></button>
+            <p class="fh-checkout-secure"><i class="fa-solid fa-shield-halved"></i> Your order details are submitted securely.</p>
+        </form>
+        <aside class="fh-checkout-total-card"><span class="fh-page-eyebrow">YOUR ORDER</span><h2>Order summary</h2><div class="fh-checkout-items">{% for item in cart_items %}<div class="fh-checkout-mini-item"><span>{{ item.food.name }} <small>× {{ item.quantity }}</small></span><strong>₹{{ item.food.price }}</strong></div>{% endfor %}</div><div class="fh-checkout-grand-total"><span>Total to pay</span><strong>₹{{ total }}</strong></div><div class="fh-checkout-promise"><i class="fa-solid fa-heart"></i> Fresh food, prepared with care.</div></aside>
+    </div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+ document.querySelectorAll(".fh-payment-option input").forEach(input=>input.addEventListener("change",()=>{
+  document.querySelectorAll(".fh-payment-option").forEach(card=>{card.classList.remove("is-selected");card.querySelector(".fh-payment-check").className="fa-regular fa-circle fh-payment-check";});
+  const selected=input.closest(".fh-payment-option");selected.classList.add("is-selected");selected.querySelector(".fh-payment-check").className="fa-solid fa-circle-check fh-payment-check";
+ }));
+});
+</script>
+{% endblock %}

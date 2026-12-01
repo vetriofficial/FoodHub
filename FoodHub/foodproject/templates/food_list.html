@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-manage-page">
+    <div class="fh-manage-hero">
+        <div><span class="fh-page-eyebrow">YOUR RESTAURANT CONTROL CENTRE</span><h1>Manage your <span>menu.</span></h1><p>Keep your dishes fresh, organised and ready for customers.</p></div>
+        <a href="{% url 'add_food' %}" class="fh-manage-add"><i class="fa-solid fa-plus"></i> Add new dish</a>
+        <div class="fh-manage-hero-icon">🍽️</div>
+    </div>
+    <div class="fh-manage-toolbar">
+        <div><span class="fh-page-eyebrow">MENU INVENTORY</span><h2>All dishes <span>({{ foods|length }})</span></h2></div>
+        <label class="fh-manage-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="fh-manage-search" placeholder="Search dishes or categories..."></label>
+        <select id="fh-manage-sort" class="fh-manage-sort"><option value="default">Sort: Default</option><option value="low">Price: Low to high</option><option value="high">Price: High to low</option><option value="az">Name: A to Z</option></select>
+    </div>
+    <div class="fh-manage-grid" id="fh-manage-grid">
+        {% for food in foods %}
+        <article class="fh-manage-card" data-name="{{ food.name|lower }}" data-category="{{ food.category|lower }}" data-price="{{ food.price }}">
+            <a href="{% url 'food_detail' food.id %}" class="fh-manage-image">
+                {% if food.image %}<img src="{{ food.image.url }}" alt="{{ food.name }}" loading="lazy">{% else %}<span>🍽️</span>{% endif %}
+                <span class="fh-manage-category">{{ food.category }}</span>
+                <span class="fh-manage-status {% if food.available %}is-available{% else %}is-unavailable{% endif %}">{% if food.available %}Available{% else %}Unavailable{% endif %}</span>
+            </a>
+            <div class="fh-manage-card-body">
+                <div class="fh-manage-card-title"><h3>{{ food.name }}</h3><strong>₹{{ food.price }}</strong></div>
+                <p>{{ food.description|truncatechars:90 }}</p>
+                <div class="fh-manage-actions">
+                    <a href="{% url 'edit_food' food.id %}" class="fh-manage-edit"><i class="fa-solid fa-pen"></i> Edit</a>
+                    <a href="{% url 'delete_food' food.id %}" class="fh-manage-delete"><i class="fa-regular fa-trash-can"></i> Delete</a>
+                    <a href="{% url 'add_to_cart' food.id %}" class="fh-manage-preview" title="Add to cart"><i class="fa-solid fa-cart-plus"></i></a>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="fh-manage-empty"><span>🥘</span><h2>Your menu is ready for its first dish.</h2><a href="{% url 'add_food' %}" class="fh-manage-add">Add your first dish</a></div>
+        {% endfor %}
+    </div>
+    <div class="fh-manage-no-results" id="fh-manage-no-results" hidden><i class="fa-solid fa-magnifying-glass"></i><h3>No matching dishes</h3><p>Try another name or category.</p></div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+ const grid=document.getElementById("fh-manage-grid"), search=document.getElementById("fh-manage-search"), sort=document.getElementById("fh-manage-sort"), empty=document.getElementById("fh-manage-no-results");
+ if(!grid||!search||!sort)return;
+ const cards=Array.from(grid.querySelectorAll(".fh-manage-card"));
+ function filter(){
+  const q=search.value.trim().toLowerCase(); let shown=0;
+  cards.forEach(c=>{const ok=(c.dataset.name+" "+c.dataset.category).includes(q);c.hidden=!ok;if(ok)shown++;});
+  const mode=sort.value;
+  cards.slice().sort((a,b)=>mode==="low"?+a.dataset.price- +b.dataset.price:mode==="high"?+b.dataset.price- +a.dataset.price:mode==="az"?a.dataset.name.localeCompare(b.dataset.name):cards.indexOf(a)-cards.indexOf(b)).forEach(c=>grid.appendChild(c));
+  empty.hidden=shown!==0;
+ }
+ search.addEventListener("input",filter);sort.addEventListener("change",filter);filter();
+});
+</script>
+{% endblock %}

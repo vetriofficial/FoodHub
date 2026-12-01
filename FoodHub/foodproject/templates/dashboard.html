@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-dashboard-page">
+    <div class="fh-dashboard-hero">
+        <div><span class="fh-page-eyebrow">FOODHUB ADMIN SPACE</span><h1>Good day, <span>{{ request.user.username }}.</span></h1><p>Here's what's happening with your restaurant today.</p></div>
+        <div class="fh-dashboard-date"><i class="fa-regular fa-calendar"></i><span id="fh-today-date">Your overview</span></div>
+    </div>
+    <div class="fh-dashboard-kpis">
+        <article class="fh-kpi-card kpi-users"><div class="fh-kpi-top"><span>Total users</span><i class="fa-solid fa-users"></i></div><strong class="fh-counter" data-count="{{ total_users }}">0</strong><small><i class="fa-solid fa-arrow-trend-up"></i> Registered accounts</small><div class="fh-kpi-decoration"></div></article>
+        <article class="fh-kpi-card kpi-foods"><div class="fh-kpi-top"><span>Total foods</span><i class="fa-solid fa-bowl-food"></i></div><strong class="fh-counter" data-count="{{ total_foods }}">0</strong><small><i class="fa-solid fa-utensils"></i> Menu dishes</small><div class="fh-kpi-decoration"></div></article>
+        <article class="fh-kpi-card kpi-orders"><div class="fh-kpi-top"><span>Total orders</span><i class="fa-solid fa-bag-shopping"></i></div><strong class="fh-counter" data-count="{{ total_orders }}">0</strong><small><i class="fa-solid fa-receipt"></i> Orders received</small><div class="fh-kpi-decoration"></div></article>
+        <article class="fh-kpi-card kpi-revenue"><div class="fh-kpi-top"><span>Total revenue</span><i class="fa-solid fa-indian-rupee-sign"></i></div><strong>₹<span class="fh-counter" data-count="{{ revenue|floatformat:0 }}">0</span></strong><small><i class="fa-solid fa-chart-line"></i> Recorded order value</small><div class="fh-kpi-decoration"></div></article>
+    </div>
+    <div class="fh-dashboard-content-grid">
+        <section class="fh-dashboard-panel fh-dashboard-quick">
+            <div class="fh-dashboard-panel-head"><div><span class="fh-page-eyebrow">QUICK ACTIONS</span><h2>Manage FoodHub</h2></div><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <a href="{% url 'add_food' %}" class="fh-quick-action"><span class="quick-icon quick-orange"><i class="fa-solid fa-plus"></i></span><span><strong>Add a new dish</strong><small>Expand your restaurant menu</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            <a href="{% url 'food_list' %}" class="fh-quick-action"><span class="quick-icon quick-green"><i class="fa-solid fa-utensils"></i></span><span><strong>Manage menu</strong><small>Edit prices, details and availability</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            <a href="{% url 'order_history' %}" class="fh-quick-action"><span class="quick-icon quick-purple"><i class="fa-solid fa-clipboard-list"></i></span><span><strong>View orders</strong><small>Review customer orders</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </section>
+        <section class="fh-dashboard-panel fh-dashboard-insight">
+            <div class="fh-dashboard-panel-head"><div><span class="fh-page-eyebrow">BUSINESS SNAPSHOT</span><h2>Your numbers at a glance</h2></div><span class="fh-live-dot">LIVE DATA</span></div>
+            <div class="fh-order-chart">
+                {% for point in recent_order_bars %}
+                <div class="fh-chart-row">
+                    <span class="fh-chart-date">{{ point.date }}</span>
+                    <div class="fh-chart-track"><span style="width:{{ point.width }}%"></span></div>
+                    <strong>₹{{ point.amount }}</strong>
+                </div>
+                {% empty %}
+                <div class="fh-chart-empty"><i class="fa-solid fa-chart-column"></i><span>Order activity will appear here when customers place orders.</span></div>
+                {% endfor %}
+            </div>
+            <p class="fh-insight-note"><i class="fa-regular fa-lightbulb"></i> This view uses your latest recorded orders. Keep your menu updated so customers always see accurate options.</p>
+        </section>
+    </div>
+
+    <section class="fh-admin-insights">
+        <div class="fh-admin-insights-heading"><div><span class="fh-page-eyebrow">OPERATIONS MONITOR</span><h2>Today's control panel</h2><p>Keep an eye on fulfilment, customer feedback and menu availability.</p></div><span class="fh-admin-live"><i></i> Updated from live records</span></div>
+        <div class="fh-admin-insight-grid">
+            <article class="fh-insight-tile"><span class="insight-icon insight-orange"><i class="fa-solid fa-sun"></i></span><div><small>Orders today</small><strong>{{ today_orders }}</strong><em>New orders received today</em></div></article>
+            <article class="fh-insight-tile"><span class="insight-icon insight-amber"><i class="fa-solid fa-hourglass-half"></i></span><div><small>Need attention</small><strong>{{ pending_orders }}</strong><em>Pending orders to review</em></div></article>
+            <article class="fh-insight-tile"><span class="insight-icon insight-green"><i class="fa-solid fa-star"></i></span><div><small>Customer rating</small><strong>{{ average_rating|floatformat:1 }}<small>/5</small></strong><em>{{ total_reviews }} customer reviews</em></div></article>
+            <article class="fh-insight-tile"><span class="insight-icon insight-purple"><i class="fa-solid fa-toggle-on"></i></span><div><small>Menu availability</small><strong>{{ active_foods }} <small>/ {{ total_foods }}</small></strong><em>{{ unavailable_foods }} unavailable dishes</em></div></article>
+        </div>
+    </section>
+
+    <section class="fh-admin-shortcuts">
+        <div class="fh-admin-insights-heading"><div><span class="fh-page-eyebrow">ADMIN TOOLS</span><h2>Quick access</h2><p>Important controls for daily restaurant operations.</p></div></div>
+        <div class="fh-admin-shortcut-grid">
+            <a href="{% url 'order_management' %}" class="fh-admin-shortcut"><span class="shortcut-icon shortcut-orange"><i class="fa-solid fa-clipboard-check"></i></span><span><strong>Order operations</strong><small>Filter orders and update delivery status</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            <a href="{% url 'customer_management' %}" class="fh-admin-shortcut"><span class="shortcut-icon shortcut-blue"><i class="fa-solid fa-users-gear"></i></span><span><strong>Customer accounts</strong><small>Review customer activity and account access</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            <a href="{% url 'export_orders_csv' %}" class="fh-admin-shortcut"><span class="shortcut-icon shortcut-green"><i class="fa-solid fa-file-csv"></i></span><span><strong>Export order report</strong><small>Download order records as CSV</small></span><i class="fa-solid fa-download"></i></a>
+            <a href="{% url 'food_list' %}" class="fh-admin-shortcut"><span class="shortcut-icon shortcut-purple"><i class="fa-solid fa-bowl-food"></i></span><span><strong>Menu & availability</strong><small>Manage dishes, prices and availability</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        </div>
+    </section>
+
+    <section class="fh-dashboard-panel fh-recent-orders">
+        <div class="fh-dashboard-panel-head"><div><span class="fh-page-eyebrow">LATEST ACTIVITY</span><h2>Recent orders</h2></div><a href="{% url 'order_history' %}" class="fh-dashboard-view-all">View orders <i class="fa-solid fa-arrow-right"></i></a></div>
+        {% for order in recent_orders %}
+        <div class="fh-recent-order-row">
+            <span class="fh-recent-order-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+            <span class="fh-recent-order-customer"><strong>{{ order.user.username }}</strong><small>Order #{{ order.id }} · {{ order.order_date|date:"d M Y, h:i A" }}</small></span>
+            <span class="fh-recent-order-status status-{{ order.status|slugify }}">{{ order.status }}</span>
+            <strong class="fh-recent-order-total">₹{{ order.total_amount }}</strong>
+        </div>
+        {% empty %}
+        <div class="fh-chart-empty"><i class="fa-solid fa-receipt"></i><span>No orders yet. New customer orders will appear here.</span></div>
+        {% endfor %}
+    </section>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+ const date=document.getElementById("fh-today-date");
+ if(date)date.textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+ document.querySelectorAll(".fh-counter").forEach(el=>{
+  const target=Number(el.dataset.count)||0, duration=950, start=performance.now();
+  function tick(now){const p=Math.min((now-start)/duration,1), eased=1-Math.pow(1-p,3);el.textContent=Math.round(target*eased).toLocaleString();if(p<1)requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+ });
+});
+</script>
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def order_management(request):
+    orders = Order.objects.select_related('user').prefetch_related(
+        'orderitem_set__food'
+    ).order_by('-order_date')
+
+    return render(request, 'order_management.html', {
+        'orders': orders,
+        'status_choices': Order._meta.get_field('status').choices,
+    })
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+@require_POST
+def update_order_status(request, id):
+    order = get_object_or_404(Order, id=id)
+
+    new_status = request.POST.get('status')
+    valid_statuses = dict(
+        Order._meta.get_field('status').choices
+    )
+
+    if new_status not in valid_statuses:
+        messages.error(request, "Invalid order status.")
+        return redirect('order_management')
+
+    order.status = new_status
+    order.save(update_fields=['status'])
+
+    messages.success(
+        request,
+        f"Order #{order.id} status updated to {new_status}."
+    )
+
+    return redirect('order_management')
+
+{% endblock %}

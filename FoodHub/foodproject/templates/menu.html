@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="fh-menu-page">
+    <div class="fh-menu-heading">
+        <div>
+            <span class="fh-kicker">MADE TO MAKE YOU SMILE</span>
+            <h1>Explore our <span>menu.</span></h1>
+            <p>Find your favourites, discover something new and enjoy every bite.</p>
+        </div>
+        <div class="fh-menu-heading-art">🍽️</div>
+    </div>
+
+    <form method="GET" class="fh-menu-toolbar" id="menu-search-form">
+        <label class="fh-menu-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="food-live-search" name="search" value="{{ search }}" placeholder="Search biryani, noodles, pasta..." autocomplete="off">
+            <button type="button" id="clear-food-search" aria-label="Clear search" {% if not search %}hidden{% endif %}><i class="fa-solid fa-xmark"></i></button>
+        </label>
+        <label class="fh-category-select">
+            <i class="fa-solid fa-sliders"></i>
+            <select name="category" id="food-category-select">
+                <option value="">All categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if cat == category %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="fh-sort-select">
+            <i class="fa-solid fa-arrow-down-wide-short"></i>
+            <select id="food-sort">
+                <option value="featured">Sort: Featured</option>
+                <option value="low-high">Price: Low to high</option>
+                <option value="high-low">Price: High to low</option>
+                <option value="name">Name: A to Z</option>
+            </select>
+        </label>
+        <button class="fh-search-submit" type="submit">Search</button>
+    </form>
+
+    <div class="fh-menu-meta">
+        <span><strong id="food-result-count">{{ foods|length }}</strong> dishes to explore</span>
+        <a href="{% url 'menu' %}" class="fh-reset-link">Reset filters <i class="fa-solid fa-rotate-left"></i></a>
+    </div>
+
+    <div class="fh-menu-grid" id="food-menu-grid">
+        {% for food in foods %}
+        <article class="fh-menu-card" data-name="{{ food.name|lower }}" data-category="{{ food.category|lower }}" data-price="{{ food.price }}">
+            <a href="{% url 'food_detail' food.id %}" class="fh-menu-card-image">
+                {% if food.image %}
+                    <img src="{{ food.image.url }}" alt="{{ food.name }}" loading="lazy">
+                {% else %}
+                    <div class="fh-menu-placeholder">🍽️</div>
+                {% endif %}
+                <span class="fh-menu-category">{{ food.category }}</span>
+            </a>
+            <div class="fh-menu-card-body">
+                <div class="fh-menu-card-title-row">
+                    <h2><a href="{% url 'food_detail' food.id %}">{{ food.name }}</a></h2>
+                    <span class="fh-review-count"><i class="fa-regular fa-comment-dots"></i> {{ food.review_set.count }}</span>
+                </div>
+                <p class="fh-menu-description">{{ food.description|truncatechars:94 }}</p>
+                <div class="fh-menu-card-bottom">
+                    <strong class="fh-menu-price">₹{{ food.price }}</strong>
+                    {% if food.available %}
+                    <span class="fh-stock-label"><i class="fa-solid fa-circle-check"></i> Available</span>
+                    {% else %}
+                    <span class="fh-stock-label fh-out-label"><i class="fa-solid fa-circle-xmark"></i> Out of stock</span>
+                    {% endif %}
+                </div>
+                <div class="fh-menu-actions">
+                    {% if food.available %}
+                    <a href="{% url 'add_to_cart' food.id %}" class="fh-add-cart-link"><i class="fa-solid fa-cart-plus"></i> Add to Cart</a>
+                    {% else %}
+                    <button class="fh-add-cart-link" disabled>Unavailable</button>
+                    {% endif %}
+                    <a href="{% url 'add_to_wishlist' food.id %}" class="fh-wishlist-link" aria-label="Add {{ food.name }} to wishlist" title="Add to wishlist"><i class="fa-regular fa-heart"></i></a>
+                    <a href="{% url 'food_detail' food.id %}" class="fh-details-link">Details</a>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="fh-menu-empty" id="food-empty-state">
+            <span>🍽️</span><h2>No dishes found</h2><p>Try a different search or clear your filters.</p>
+            <a href="{% url 'menu' %}" class="fh-primary-btn">Show all dishes</a>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="fh-menu-empty" id="food-live-empty" hidden>
+        <span>🔎</span><h2>No matching dishes</h2><p>Try another keyword or choose a different sort option.</p>
+        <button type="button" class="fh-primary-btn" id="reset-live-search">Clear search</button>
+    </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const grid = document.getElementById("food-menu-grid");
+    if (!grid) return;
+
+    const search = document.getElementById("food-live-search");
+    const clear = document.getElementById("clear-food-search");
+    const category = document.getElementById("food-category-select");
+    const sort = document.getElementById("food-sort");
+    const count = document.getElementById("food-result-count");
+    const empty = document.getElementById("food-live-empty");
+    const reset = document.getElementById("reset-live-search");
+    const cards = Array.from(grid.querySelectorAll(".fh-menu-card"));
+
+    function updateMenu() {
+        const term = search.value.trim().toLowerCase();
+        const selectedCategory = category.value.trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach(card => {
+            const matchesText = (card.dataset.name + " " + card.dataset.category).includes(term);
+            const matchesCategory = !selectedCategory || card.dataset.category === selectedCategory;
+            const show = matchesText && matchesCategory;
+            card.hidden = !show;
+            if (show) visible++;
+        });
+
+        const direction = sort.value;
+        const ordered = cards.slice().sort((a, b) => {
+            if (direction === "low-high") return Number(a.dataset.price) - Number(b.dataset.price);
+            if (direction === "high-low") return Number(b.dataset.price) - Number(a.dataset.price);
+            if (direction === "name") return a.dataset.name.localeCompare(b.dataset.name);
+            return cards.indexOf(a) - cards.indexOf(b);
+        });
+        ordered.forEach(card => grid.appendChild(card));
+
+        count.textContent = visible;
+        empty.hidden = visible !== 0;
+        clear.hidden = search.value.length === 0;
+    }
+
+    search.addEventListener("input", updateMenu);
+    sort.addEventListener("change", updateMenu);
+    category.addEventListener("change", () => document.getElementById("menu-search-form").requestSubmit());
+    clear.addEventListener("click", () => { search.value = ""; updateMenu(); search.focus(); });
+    reset.addEventListener("click", () => { search.value = ""; category.value = ""; updateMenu(); });
+    updateMenu();
+});
+</script>
+{% endblock %}

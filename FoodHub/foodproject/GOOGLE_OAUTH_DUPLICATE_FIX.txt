@@ -1,0 +1,62 @@
+FOODHUB GOOGLE OAUTH DUPLICATE CONFIGURATION FIX
+================================================
+
+Why the error happened
+----------------------
+django-allauth found more than one Google OAuth application configuration.
+This project now uses ONE credential source: the Google SocialApp record in
+Django Admin. The duplicate settings-based APPS configuration has been removed.
+
+1. Open Django Admin
+--------------------
+    http://127.0.0.1:8000/admin/
+
+2. Open Social accounts > Social applications
+----------------------------------------------
+- Find all entries where Provider is Google.
+- Delete duplicate Google entries so only ONE Google SocialApp remains.
+- If no Google entry exists, create one.
+
+3. Configure the single Google SocialApp
+-----------------------------------------
+Provider: Google
+Name: FoodHub Google Login
+Client id: paste your Google OAuth Client ID
+Secret key: paste your Google OAuth Client Secret
+Key: leave blank
+
+In the Sites section, select the site matching:
+    127.0.0.1:8000
+
+If that site does not exist, open Django Admin > Sites and create it:
+    Domain: 127.0.0.1:8000
+    Display name: FoodHub Local
+
+Save the SocialApp. There must be exactly ONE Google SocialApp and it must
+be connected to the FoodHub local site.
+
+4. Verify Google Cloud Console
+-------------------------------
+Authorized JavaScript origin:
+    http://127.0.0.1:8000
+
+Authorized redirect URI:
+    http://127.0.0.1:8000/accounts/google/login/callback/
+
+5. Restart Django
+-----------------
+Stop the server with Ctrl+C, then run:
+
+    python manage.py runserver
+
+Open:
+    http://127.0.0.1:8000/login/
+
+IMPORTANT
+---------
+- Do not configure Google credentials both in settings.py and SocialApp.
+- This updated project uses Django Admin SocialApp only.
+- Keep the Client Secret private.
+- Existing user accounts, orders, cart, reviews, wishlist and single-page
+  Login/Register interface are preserved.
+- No new database migrations are required for this correction.

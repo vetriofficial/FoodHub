@@ -1,0 +1,64 @@
+FOODHUB – ORDERS, REVIEWS AND INVOICE UPDATE
+=============================================
+
+UPDATED
+-------
+1. My Orders
+   - Order status progress tracker (Placed, Preparing, On the way, Delivered).
+   - Status filters for all, in progress, delivered and cancelled orders.
+   - Search orders by order number or food item.
+   - Expand/collapse order details.
+   - Clear invoice download action and responsive order cards.
+
+2. Food ratings
+   - Replaced the dropdown with clickable 1–5 star rating buttons.
+   - Shows a simple rating label (Excellent, Very good, Good, Fair, Needs improvement).
+   - Existing review can be edited by the same customer.
+   - Server validates rating and comment before saving.
+
+3. Invoice and order email
+   - Rebuilt PDF invoice with branded header, invoice number, date, status,
+     customer, delivery address, itemised quantities and line totals, and grand total.
+   - Uses "INR" in the PDF so currency characters do not render as black boxes
+     in PDF viewers that lack the rupee glyph.
+   - Checkout confirmation email has a responsive HTML order summary and
+     attaches the matching PDF invoice.
+
+RUN
+---
+From the directory containing manage.py:
+
+    python manage.py runserver
+
+No model changes or database migrations are required.
+
+NOTES
+-----
+- Existing order, order item and review records are retained.
+- Existing review submission is still one review per food/customer using
+  update_or_create, so customers can update their rating and comment.
+- Invoice values are derived from saved Order and OrderItem records.
+- Checkout email is sent only when the customer account has an email address.
+- Ensure Django email settings (EMAIL_BACKEND, DEFAULT_FROM_EMAIL and SMTP
+  credentials) are configured for real email delivery.
+- Keep a backup of db.sqlite3 and media before replacing project files.
+
+EMAIL SETUP (GMAIL / WINDOWS POWERSHELL)
+----------------------------------------
+The project reads SMTP credentials from environment variables rather than
+storing an email password in settings.py.
+
+In the same PowerShell terminal where you run Django, set:
+
+    $env:FOODHUB_EMAIL_HOST_USER="your-gmail-address"
+    $env:FOODHUB_EMAIL_HOST_PASSWORD="your-new-gmail-app-password"
+    $env:FOODHUB_DEFAULT_FROM_EMAIL="your-gmail-address"
+
+Then run:
+
+    python manage.py runserver
+
+Use a Gmail App Password (with 2-Step Verification enabled), not your normal
+Gmail sign-in password. Because the previous project settings contained a
+mail credential in source code, revoke that exposed App Password and create
+a new one before enabling email delivery. Never commit credentials to GitHub.

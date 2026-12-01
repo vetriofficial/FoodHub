@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="fh-editor-page">
+    <div class="fh-editor-aside"><span>FOODHUB MENU STUDIO</span><div class="fh-editor-illustration">🥘</div><h2>Make room for<br><em>something delicious.</em></h2><p>Give customers the details they need to discover their next favourite dish.</p></div>
+    <div class="fh-editor-form-panel"><span class="fh-page-eyebrow">MENU MANAGEMENT</span><h1>Update your <span>dish.</span></h1><p>Make your changes and keep your menu up to date.</p>
+        <form method="POST" enctype="multipart/form-data" class="fh-editor-form">{% csrf_token %}{{ form.as_p }}<button type="submit" class="fh-auth-submit">Update food <i class="fa-solid fa-arrow-right"></i></button><a href="{% url 'food_list' %}" class="fh-editor-cancel">Back to menu</a></form>
+    </div>
+</section>
+{% endblock %}

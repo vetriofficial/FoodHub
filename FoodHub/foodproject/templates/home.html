@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="fh-home">
+
+    <section class="fh-hero">
+        <div class="fh-hero-copy">
+            <div class="fh-eyebrow"><span class="fh-pulse"></span> FRESHLY MADE, JUST FOR YOU</div>
+            {% if user.is_authenticated %}
+                <h1>Good food,<br><span>good mood, {{ user.username }}.</span></h1>
+            {% else %}
+                <h1>Good food.<br><span>Great mood.</span></h1>
+            {% endif %}
+            <p class="fh-hero-description">
+                Cravings don't wait. Explore delicious meals, discover your favourites
+                and get every bite delivered with care.
+            </p>
+
+            <div class="fh-hero-actions">
+                <a href="{% url 'menu' %}" class="fh-primary-btn">
+                    Explore Menu <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="fh-secondary-btn fh-create-account-btn" aria-label="Create your free FoodHub account">
+                        <i class="fa-solid fa-user-plus fh-create-account-icon"></i>
+                        <span class="fh-create-account-label">Create Account</span>
+                        <span class="fh-create-account-free">FREE</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'order_history' %}" class="fh-secondary-btn">
+                        My Orders <i class="fa-solid fa-bag-shopping"></i>
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="fh-trust-row">
+                <div class="fh-avatar-stack">
+                    <span>🍕</span><span>🍔</span><span>🥗</span>
+                </div>
+                <div><strong>Made with care</strong><small>Fresh flavours, happy moments</small></div>
+                <div class="fh-rating"><i class="fa-solid fa-star"></i> 4.8 <small>Food lovers' choice</small></div>
+            </div>
+        </div>
+
+        <div class="fh-hero-visual">
+            <div class="fh-image-orbit"></div>
+            <div class="fh-food-image">
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=85"
+                     alt="Fresh and colourful healthy meal">
+            </div>
+            <div class="fh-floating-card fh-fresh-card">
+                <span class="fh-floating-icon">🥬</span>
+                <span><strong>Fresh ingredients</strong><small>Every single day</small></span>
+            </div>
+            <div class="fh-floating-card fh-delivery-card">
+                <span class="fh-floating-icon">🛵</span>
+                <span><strong>Craving solved!</strong><small>Just a few clicks away</small></span>
+            </div>
+            <span class="fh-spark fh-spark-one">✦</span>
+            <span class="fh-spark fh-spark-two">✧</span>
+        </div>
+        <div class="fh-scroll-hint"><span></span> SCROLL TO DISCOVER</div>
+    </section>
+
+    <section class="fh-category-section">
+        <div class="fh-section-heading">
+            <div><span class="fh-kicker">WHAT ARE YOU CRAVING?</span><h2>Find your kind of delicious.</h2></div>
+            <a href="{% url 'menu' %}" class="fh-text-link">View full menu <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="fh-category-grid">
+            <a href="{% url 'menu' %}" class="fh-category-card fh-cat-orange">
+                <span class="fh-category-emoji">🍔</span><span><strong>Burgers & Bites</strong><small>Big flavour, every bite</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+            <a href="{% url 'menu' %}" class="fh-category-card fh-cat-yellow">
+                <span class="fh-category-emoji">🍕</span><span><strong>Pizza Time</strong><small>Cheesy happiness</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+            <a href="{% url 'menu' %}" class="fh-category-card fh-cat-green">
+                <span class="fh-category-emoji">🥗</span><span><strong>Fresh & Healthy</strong><small>Feel-good favourites</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+            <a href="{% url 'menu' %}" class="fh-category-card fh-cat-purple">
+                <span class="fh-category-emoji">🍰</span><span><strong>Sweet Treats</strong><small>A little extra joy</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+        </div>
+    </section>
+
+    {% if featured_foods %}
+    <section class="fh-popular-section">
+        <div class="fh-section-heading">
+            <div><span class="fh-kicker">A LITTLE SOMETHING DELICIOUS</span><h2>Popular picks for you.</h2></div>
+            <a href="{% url 'menu' %}" class="fh-text-link">See all dishes <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="fh-popular-grid">
+            {% for food in featured_foods %}
+            <article class="fh-popular-card">
+                <a class="fh-popular-image" href="{% url 'food_detail' food.id %}">
+                    {% if food.image %}<img src="{{ food.image.url }}" alt="{{ food.name }}">{% else %}<div class="fh-popular-placeholder">🍽️</div>{% endif %}
+                    <span>{{ food.category }}</span>
+                </a>
+                <div class="fh-popular-info">
+                    <a href="{% url 'food_detail' food.id %}" class="fh-popular-name">{{ food.name }}</a>
+                    <p>{{ food.description|truncatechars:72 }}</p>
+                    <div class="fh-popular-bottom">
+                        <strong>₹{{ food.price }}</strong>
+                        <a href="{% url 'food_detail' food.id %}" aria-label="View {{ food.name }}"><i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="fh-promo">
+        <div class="fh-promo-content">
+            <span class="fh-kicker">YOUR NEXT FAVOURITE IS WAITING</span>
+            <h2>Make today<br>taste amazing.</h2>
+            <p>Browse the menu, pick what you love and let FoodHub take care of the rest.</p>
+            <a href="{% url 'menu' %}" class="fh-light-btn">Order something delicious <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="fh-promo-art" aria-hidden="true">
+            <span class="fh-promo-emoji fh-promo-pizza">🍕</span>
+            <span class="fh-promo-emoji fh-promo-burger">🍔</span>
+            <span class="fh-promo-emoji fh-promo-fries">🍟</span>
+            <span class="fh-promo-circle"></span>
+        </div>
+    </section>
+
+    <section class="fh-benefits">
+        <div class="fh-section-heading fh-center-heading">
+            <span class="fh-kicker">THE FOODHUB FEELING</span>
+            <h2>Good food. No fuss.</h2>
+            <p>Everything you need for a happier mealtime.</p>
+        </div>
+        <div class="fh-benefit-grid">
+            <article class="fh-benefit-card"><div class="fh-benefit-icon">🌿</div><h3>Fresh & Tasty</h3><p>Discover flavourful meals made to make your day better.</p></article>
+            <article class="fh-benefit-card"><div class="fh-benefit-icon">⚡</div><h3>Easy Ordering</h3><p>A simple menu and smooth checkout make ordering effortless.</p></article>
+            <article class="fh-benefit-card"><div class="fh-benefit-icon">❤️</div><h3>Made for You</h3><p>Save favourites, revisit orders and enjoy food your way.</p></article>
+        </div>
+    </section>
+
+    <section class="fh-bottom-cta">
+        <div><span class="fh-kicker">HUNGRY ALREADY?</span><h2>Your table is waiting.</h2><p>Go on, find something you will love.</p></div>
+        <a href="{% url 'menu' %}" class="fh-primary-btn">Explore FoodHub <i class="fa-solid fa-arrow-right"></i></a>
+    </section>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const revealItems = document.querySelectorAll(
+        ".fh-category-card, .fh-benefit-card, .fh-promo, .fh-bottom-cta"
+    );
+
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("fh-visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealItems.forEach((item) => {
+            item.classList.add("fh-reveal");
+            observer.observe(item);
+        });
+    } else {
+        revealItems.forEach((item) => item.classList.add("fh-visible"));
+    }
+});
+</script>
+{% endblock %}
